@@ -1,3 +1,22 @@
+> [!WARNING]
+> **Unofficial port of squaremap to Paper 26.4. Not affiliated with or supported by the squaremap author.**
+>
+> - Tested only on **Paper 26.4 build 53-alpha** (single server, small world).
+> - **Paper only.** Fabric / NeoForge / Sponge are not built on this branch.
+> - Please **do not report bugs from this build to upstream squaremap.**
+>   Open an issue on this fork instead.
+> - When official 26.4 support is released, switch back to the
+>   [official squaremap](https://github.com/jpenilla/squaremap/releases).
+>
+> **Known differences**
+> - Commands use Cloud's legacy (Bukkit) registration, so argument
+>   suggestions and tooltips are simpler. The commands themselves work the same.
+> - World arguments use the dimension id, e.g. `/squaremap fullrender minecraft:overworld`.
+>
+> **Building:** `./gradlew :squaremap-paper:shadowJar` on JDK 25.
+> The web frontend requires [bun](https://bun.sh); without it, put a prebuilt
+> `web/` folder in `common/build/web` and add `-x buildFrontend`.
+
 <div align="center">
 
 # squaremap

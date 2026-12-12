@@ -11,6 +11,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.world.level.biome.BiomeManager;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.framework.qual.DefaultQualifier;
@@ -82,8 +83,8 @@ public final class RenderJob {
         this.scanners = ThreadLocal.withInitial(() -> new ChunkScanner(
             world.blockColors(),
             world.biomeColorTables(),
-            world.serverLevel().getBiomeManager(),
-            world.serverLevel()::getUncachedNoiseBiome,
+            BiomeManager.obfuscateSeed(world.serverLevel().getSeed()),
+            world.serverLevel().getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(world.serverLevel().getChunkSource().randomState()),
             this.settings,
             this.control
         ));

@@ -87,7 +87,7 @@ record ChunkSnapshotImpl(
     public Holder<Biome> getNoiseBiome(final int quartX, final int quartY, final int quartZ) {
         final int minQuartY = QuartPos.fromBlock(this.getMinY());
         final int maxQuartY = minQuartY + QuartPos.fromBlock(this.getHeight()) - 1;
-        final int clampedQuartY = Mth.clamp(quartY, minQuartY, maxQuartY);
+        final int clampedQuartY = Math.clamp(quartY, minQuartY, maxQuartY);
         final int sectionIndex = this.getSectionIndex(QuartPos.toBlock(clampedQuartY));
         final @Nullable Holder<Biome> uniform = this.uniformBiomes[sectionIndex];
         if (uniform != null) {
@@ -98,6 +98,6 @@ record ChunkSnapshotImpl(
 
     @Override
     public @Nullable Holder<Biome> uniformBiome(final int y) {
-        return this.uniformBiomes[this.getSectionIndex(Mth.clamp(y, this.getMinY(), this.getMaxY()))];
+        return this.uniformBiomes[this.getSectionIndex(Math.clamp(y, this.getMinY(), this.getMaxY()))];
     }
 }

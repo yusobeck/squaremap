@@ -4,8 +4,7 @@ import java.util.Map;
 import java.util.concurrent.CancellationException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -39,15 +38,15 @@ public final class ChunkScanner {
     public ChunkScanner(
         final BlockColors blockColors,
         final BiomeColorTables biomeColorTables,
-        final BiomeManager biomeManager,
-        final BiomeResolver fallbackBiomes,
+        final long biomeZoomSeed,
+        final NoiseBiomeResolver fallbackBiomes,
         final ScanSettings settings,
         final RenderControl control
     ) {
         this.blockColors = blockColors;
         this.settings = settings;
         this.control = control;
-        this.biomes = settings.biomes() ? new BiomeColorSampler(biomeColorTables, biomeManager, fallbackBiomes, settings.biomeBlend(), this.biomeSnapshots) : null;
+        this.biomes = settings.biomes() ? new BiomeColorSampler(biomeColorTables, biomeZoomSeed, fallbackBiomes, settings.biomeBlend(), this.biomeSnapshots) : null;
     }
 
     public void scan(final RenderPlan.ChunkWork work, final Map<ChunkCoordinate, @Nullable ChunkSnapshot> snapshots, final RegionImage image) {
@@ -232,10 +231,10 @@ public final class ChunkScanner {
 
     private static Fluid fluidTypeForRender(final int color, final FluidState state) {
         final Fluid fluid = state.getType();
-        if (fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER) {
+        if (fluid == Fluids.WATER) {
             return Fluids.WATER;
         }
-        if (fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA) {
+        if (fluid == Fluids.LAVA) {
             return Fluids.LAVA;
         }
         return (color >> 24 & 255) == 255 ? Fluids.LAVA : Fluids.WATER;

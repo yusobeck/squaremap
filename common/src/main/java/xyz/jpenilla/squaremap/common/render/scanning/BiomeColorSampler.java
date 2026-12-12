@@ -7,7 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.BiomeResolver;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -57,20 +57,20 @@ final class BiomeColorSampler {
     private final Long2ReferenceLinkedOpenHashMap<Biome> biomeCache = new Long2ReferenceLinkedOpenHashMap<>(BLOCKPOS_BIOME_CACHE_SIZE);
     private final BiomeColorTables colorData;
     private final BiomeManager biomeManager;
-    private final BiomeResolver fallbackBiomes;
+    private final NoiseBiomeResolver fallbackBiomes;
     private final SnapshotLookup snapshots;
     private final int blend;
 
     BiomeColorSampler(
         final BiomeColorTables colorData,
-        final BiomeManager biomeManager,
-        final BiomeResolver fallbackBiomes,
+        final long biomeZoomSeed,
+        final NoiseBiomeResolver fallbackBiomes,
         final int blend,
         final SnapshotLookup snapshots
     ) {
         this.blend = blend;
         this.colorData = colorData;
-        this.biomeManager = biomeManager.withDifferentSource(this::noiseBiome);
+        this.biomeManager = new BiomeManager(this::noiseBiome, biomeZoomSeed);
         this.fallbackBiomes = fallbackBiomes;
         this.snapshots = snapshots;
     }
@@ -212,7 +212,7 @@ final class BiomeColorSampler {
 
     private Holder<Biome> noiseBiome(final int quartX, final int quartY, final int quartZ) {
         final @Nullable ChunkSnapshot chunk = this.snapshots.get(QuartPos.toSection(quartX), QuartPos.toSection(quartZ));
-        final BiomeResolver noiseBiomeSource = chunk == null
+        final NoiseBiomeResolver noiseBiomeSource = chunk == null
             ? this.fallbackBiomes // no eligible chunk exists, this will get from the chunk generator
             : chunk;
         return noiseBiomeSource.getNoiseBiome(quartX, quartY, quartZ);

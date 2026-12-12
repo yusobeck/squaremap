@@ -2,11 +2,11 @@ package xyz.jpenilla.squaremap.paper.command;
 
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
-import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -18,9 +18,8 @@ import org.incendo.cloud.bukkit.parser.location.Location2DParser;
 import org.incendo.cloud.bukkit.parser.selector.SinglePlayerSelectorParser;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.execution.ExecutionCoordinator;
-import org.incendo.cloud.paper.PaperCommandManager;
+import org.incendo.cloud.paper.LegacyPaperCommandManager;
 import org.incendo.cloud.parser.ParserDescriptor;
-import xyz.jpenilla.squaremap.common.command.BrigadierSetup;
 import xyz.jpenilla.squaremap.common.command.Commander;
 import xyz.jpenilla.squaremap.common.command.PlatformCommands;
 import xyz.jpenilla.squaremap.common.command.PlayerCommander;
@@ -40,18 +39,20 @@ public final class PaperCommands implements PlatformCommands {
 
     @Override
     public CommandManager<Commander> createCommandManager() {
-        final SenderMapper<CommandSourceStack, Commander> senderMapper = SenderMapper.create(
+        // 26.4 port: the modern (Brigadier) Paper manager needs net.minecraft.commands.synchronization,
+        // which 26.4 removed. Use Cloud's legacy Bukkit command registration instead.
+        final SenderMapper<CommandSender, Commander> senderMapper = SenderMapper.create(
             PaperCommander::from,
-            commander -> ((PaperCommander) commander).stack()
+            commander -> ((PaperCommander) commander).sender()
         );
 
-        final PaperCommandManager<Commander> mgr = PaperCommandManager.builder(senderMapper)
-            .executionCoordinator(ExecutionCoordinator.<Commander>builder()
+        final LegacyPaperCommandManager<Commander> mgr = new LegacyPaperCommandManager<>(
+            this.plugin,
+            ExecutionCoordinator.<Commander>builder()
                 .synchronizeExecution(Folia.FOLIA)
-                .build())
-            .buildOnEnable(this.plugin);
-
-        BrigadierSetup.setup(mgr);
+                .build(),
+            senderMapper
+        );
 
         return mgr;
     }

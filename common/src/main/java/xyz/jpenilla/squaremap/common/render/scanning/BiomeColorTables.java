@@ -52,8 +52,8 @@ public record BiomeColorTables(
         final Reference2IntMap<Biome> waterColors = new Reference2IntOpenHashMap<>();
 
         for (final Biome biome : MinecraftRegistries.biomeRegistry(level)) {
-            float temperature = Mth.clamp(biome.getBaseTemperature(), 0.0F, 1.0F);
-            float humidity = Mth.clamp(downfall(biome), 0.0F, 1.0F);
+            float temperature = Math.clamp(biome.getBaseTemperature(), 0.0F, 1.0F);
+            float humidity = Math.clamp(downfall(biome), 0.0F, 1.0F);
             grassColors.put(
                 biome,
                 biome.getSpecialEffects().grassColorOverride()

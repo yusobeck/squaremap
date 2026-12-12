@@ -21,10 +21,10 @@ rootProject.name = "squaremap"
 setupSubproject("api")
 setupSubproject("common")
 setupSubproject("paper")
-setupSubproject("fabric")
-setupSubproject("neoforge")
-setupSubproject("sponge")
-setupSubproject("demo")
+// setupSubproject("fabric")  (26.4 paper 빌드용으로 제외)
+// setupSubproject("neoforge")  (26.4 paper 빌드용으로 제외)
+// setupSubproject("sponge")  (26.4 paper 빌드용으로 제외)
+// setupSubproject("demo")  (26.4 paper 빌드용으로 제외)
 
 fun setupSubproject(moduleName: String) {
   val name = "squaremap-$moduleName"

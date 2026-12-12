@@ -84,3 +84,8 @@ publishMods.modrinth {
   minecraftVersions.add(minecraftVersion)
   modLoaders.addAll("paper", "folia")
 }
+
+// 26.4: Paper가 org.geysermc.configurate 4.3.0을 쓰면서 org.spongepowered 4.2.0과 충돌 -> 높은 버전 선택
+configurations.configureEach {
+  resolutionStrategy.capabilitiesResolution.all { selectHighestVersion() }
+}
